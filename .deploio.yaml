@@ -1,0 +1,20 @@
+# Deploio configuration. Settings on the application itself take precedence.
+# See https://docs.nine.ch/docs/deplo-io/configuration/deploio-configuration-layers.md
+
+# 1 GiB: DuckDB cold storage alone can take 400-500 MB during archival.
+size: standard-1
+
+# GlitchTip 7 runs web server, task worker and scheduler in one process, so no
+# worker job is needed. The entrypoint is called explicitly in case Deploio
+# runs job commands without the image's ENTRYPOINT; running it twice is harmless.
+deployJob:
+  name: migrate
+  command: "entrypoint.sh ./bin/run-migrate.sh"
+  retries: 3
+  timeout: 5m
+
+# /_health/ does not touch the database, so a database outage does not
+# restart the app in a loop.
+healthProbe:
+  httpGet:
+    path: /_health/
