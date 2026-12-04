@@ -120,6 +120,24 @@ The image changes these GlitchTip defaults:
 
 To use a different GlitchTip release, change the image tag in the `Dockerfile`.
 
+## Single sign-on
+
+GlitchTip has no setting for OpenID Connect providers: create one in the database. For example, with PKCE:
+
+```sh
+nctl exec application glitchtip -- entrypoint.sh ./manage.py shell -c '
+from allauth.socialaccount.models import SocialApp
+SocialApp.objects.create(
+    provider="openid_connect", provider_id="<id>", name="<button label>",
+    client_id="<client-id>", secret="<client-secret>",
+    settings={"server_url": "<issuer-url>", "oauth_pkce_enabled": True},
+)'
+```
+
+The redirect URI is `https://<app-host>/accounts/oidc/<id>/login/callback/`.
+
+Users can still set a password in their account settings and log in with it, bypassing the provider and its MFA. To prevent this, set `GLITCHTIP_SSO_ONLY=true`: no password is checked anymore, including for Django admin. The login form stays visible, but rejects every password.
+
 ## Limitations
 
 GlitchTip's install docs require `max_locks_per_transaction = 512` in PostgreSQL. Whether Nine's managed databases set or allow this is unverified.

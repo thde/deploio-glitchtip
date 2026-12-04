@@ -13,6 +13,9 @@ ENV DATABASE_POOL_MIN_SIZE=1
 # so verify-full fails the handshake. verify-ca still checks the CA.
 ENV DATABASE_SSLMODE=verify-ca
 
+# Adds GLITCHTIP_SSO_ONLY on top of GlitchTip's settings.
+ENV DJANGO_SETTINGS_MODULE=deploio.settings
+COPY deploio/ /code/deploio/
 COPY --chmod=0755 entrypoint.sh /usr/local/bin/entrypoint.sh
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
