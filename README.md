@@ -33,7 +33,7 @@ Requires [`nctl`](https://docs.nine.ch/docs/nctl/) and a fork or copy of this re
    ```sh
    nctl create application glitchtip \
      --git-url=https://github.com/thde/deploio-glitchtip.git \
-     --dockerfile \
+     --build-type=dockerfile \
      --service=db=postgresdatabase/glitchtip \
      --service=kvs=keyvaluestore/glitchtip \
      --sensitive-env="SECRET_KEY=$(openssl rand -hex 32)"
