@@ -72,7 +72,7 @@ configure_database() {
   # sslmode wins over DATABASE_SSLMODE in GlitchTip, so it is replaced here.
   ca_file=$(write_ca "${dsn_var%_DSN}_CA_CERT" db-ca.pem)
   if [ -n "$ca_file" ]; then
-    DATABASE_URL=$(with_tls_verification "$DATABASE_URL" "${DATABASE_SSLMODE:-verify-full}" "$ca_file")
+    DATABASE_URL=$(with_tls_verification "$DATABASE_URL" "${DATABASE_SSLMODE:-verify-ca}" "$ca_file")
   fi
   export DATABASE_URL
   log "using database from $dsn_var"

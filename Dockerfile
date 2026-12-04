@@ -9,6 +9,9 @@ ENV GLITCHTIP_ENABLE_UPTIME=false
 # leaving room for the deploy job and `nctl exec`.
 ENV DATABASE_POOL_MAX_SIZE=5
 ENV DATABASE_POOL_MIN_SIZE=1
+# Nine's database certificates are issued for "PostgreSQL", not the hostname,
+# so verify-full fails the handshake. verify-ca still checks the CA.
+ENV DATABASE_SSLMODE=verify-ca
 
 COPY --chmod=0755 entrypoint.sh /usr/local/bin/entrypoint.sh
 

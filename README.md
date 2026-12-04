@@ -99,7 +99,7 @@ The entrypoint uses these environment variables:
 | `GLITCHTIP_DB_NAME`       | Database name to append to the DSN. Needed for Business tier instances (`postgres`), whose DSN only points at the server. The database must already exist on the instance.                                             |
 | `VALKEY_URL`              | Valkey URI. If set, it is used as is and the injected service credentials are ignored. Set it empty to use PostgreSQL even with a Key-Value Store attached.                                                            |
 | `GLITCHTIP_KVS_SERVICE`   | Reference name of the Key-Value Store service to use (`kvs` in `--service=kvs=...`). Only needed when more than one Key-Value Store is attached.                                                                       |
-| `DATABASE_SSLMODE`        | TLS mode used when Nine injects a CA certificate for the database. Defaults to `verify-full`; set `verify-ca` or `require` if the server certificate does not match its hostname.                                      |
+| `DATABASE_SSLMODE`        | TLS mode used when Nine injects a CA certificate for the database. Defaults to `verify-ca`: Nine's certificates are issued for `PostgreSQL`, not the hostname, so `verify-full` fails.                                 |
 | `GLITCHTIP_ENABLE_DUCKDB` | Cold storage. Defaults to `true` when `AWS_STORAGE_BUCKET_NAME` or `GLITCHTIP_COLD_STORAGE_BUCKET` is set, otherwise `false`: without a bucket, GlitchTip would delete events after 30 days instead of archiving them. |
 
 GlitchTip binds to `$PORT`, which Deploio sets. Any other [GlitchTip setting](https://glitchtip.com/documentation/install#configuration) can be set as an environment variable, for example `EMAIL_URL` and `DEFAULT_FROM_EMAIL` to send emails.
@@ -108,11 +108,12 @@ GlitchTip 7 runs the web server, task worker and scheduler in one process, so th
 
 The image changes these GlitchTip defaults:
 
-| Variable                  | Value   | Why                                                                                                                     |
-| ------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `GLITCHTIP_ENABLE_UPTIME` | `false` | Uptime checks run every second. Set `true` to use uptime monitoring.                                                    |
-| `DATABASE_POOL_MAX_SIZE`  | `5`     | Single databases allow 20 connections: 2 replicas plus 1 during a rollout use 15. Raise it for Business tier databases. |
-| `DATABASE_POOL_MIN_SIZE`  | `1`     | Keeps idle replicas from holding connections.                                                                           |
+| Variable                  | Value       | Why                                                                                                                     |
+| ------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `GLITCHTIP_ENABLE_UPTIME` | `false`     | Uptime checks run every second. Set `true` to use uptime monitoring.                                                    |
+| `DATABASE_POOL_MAX_SIZE`  | `5`         | Single databases allow 20 connections: 2 replicas plus 1 during a rollout use 15. Raise it for Business tier databases. |
+| `DATABASE_POOL_MIN_SIZE`  | `1`         | Keeps idle replicas from holding connections.                                                                           |
+| `DATABASE_SSLMODE`        | `verify-ca` | Nine's database certificates are issued for `PostgreSQL`, not the hostname, so `verify-full` fails.                     |
 
 [`.deploio.yaml`](.deploio.yaml) sets the size to `standard-1` (1 GiB), since cold storage archival alone can take 400–500 MB.
 
