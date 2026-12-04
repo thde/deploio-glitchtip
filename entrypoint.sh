@@ -147,8 +147,24 @@ configure_valkey() {
   fi
 }
 
+# Restricts ALLOWED_HOSTS to the public URL's host. Health probes send the pod
+# IP as Host, which GlitchTip allows only via POD_IP; Deploio does not set it.
+configure_hosts() {
+  if [ -z "${ALLOWED_HOSTS+x}" ] && [ -n "${GLITCHTIP_DOMAIN:-}" ]; then
+    host=${GLITCHTIP_DOMAIN#*://}
+    host=${host%%/*}
+    export ALLOWED_HOSTS="${host%:*}"
+    log "allowing host $ALLOWED_HOSTS"
+  fi
+  if [ -z "${POD_IP:-}" ]; then
+    POD_IP=$(hostname -i | cut -d' ' -f1)
+    export POD_IP
+  fi
+}
+
 configure_database
 configure_valkey
 configure_cold_storage
+configure_hosts
 
 exec "$@"

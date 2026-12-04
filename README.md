@@ -47,7 +47,7 @@ Requires [`nctl`](https://docs.nine.ch/docs/nctl/) and a fork or copy of this re
    nctl get application glitchtip -o json | jq -r '.status.atProvider.defaultURLs[0]'
    ```
 
-7. Set it as the public URL, used in DSNs and emails:
+7. Set it as the public URL, used in DSNs and emails. The entrypoint also restricts `ALLOWED_HOSTS` to its host:
 
    ```sh
    nctl update application glitchtip --env='GLITCHTIP_DOMAIN=https://<app-host>'
@@ -100,6 +100,7 @@ The entrypoint uses these environment variables:
 | `VALKEY_URL`              | Valkey URI. If set, it is used as is and the injected service credentials are ignored. Set it empty to use PostgreSQL even with a Key-Value Store attached.                                                            |
 | `GLITCHTIP_KVS_SERVICE`   | Reference name of the Key-Value Store service to use (`kvs` in `--service=kvs=...`). Only needed when more than one Key-Value Store is attached.                                                                       |
 | `DATABASE_SSLMODE`        | TLS mode used when Nine injects a CA certificate for the database. Defaults to `verify-ca`: Nine's certificates are issued for `PostgreSQL`, not the hostname, so `verify-full` fails.                                 |
+| `ALLOWED_HOSTS`           | Hostnames GlitchTip answers to. Defaults to the host of `GLITCHTIP_DOMAIN`, or `*` without it. The pod IP is always allowed, for health probes.                                                                        |
 | `GLITCHTIP_ENABLE_DUCKDB` | Cold storage. Defaults to `true` when `AWS_STORAGE_BUCKET_NAME` or `GLITCHTIP_COLD_STORAGE_BUCKET` is set, otherwise `false`: without a bucket, GlitchTip would delete events after 30 days instead of archiving them. |
 
 GlitchTip binds to `$PORT`, which Deploio sets. Any other [GlitchTip setting](https://glitchtip.com/documentation/install#configuration) can be set as an environment variable, for example `EMAIL_URL` and `DEFAULT_FROM_EMAIL` to send emails.
