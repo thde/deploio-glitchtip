@@ -1,4 +1,4 @@
-FROM glitchtip/glitchtip:7.0.0
+FROM glitchtip/glitchtip:7.0.1
 
 # Migrations run in the deploy job (see .deploio.yaml), so a failing
 # migration stops the release instead of a serving replica.
